@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOI-Flow Carnival • Pastel Bento Edition</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #242138;
+            --muted: #6c6782;
+            --border: #ebe5f7;
+
+            /* Pastel Palette */
+            --p-rose: #ffd6e7;
+            --p-rose-dark: #c94a7c;
+            --p-sky: #d6f0ff;
+            --p-sky-dark: #216e9c;
+            --p-mint: #d8f5e3;
+            --p-mint-dark: #1f7a44;
+            --p-lavender: #ebe0ff;
+            --p-lavender-dark: #5b3ca3;
+            --p-lemon: #fff6c9;
+            --p-lemon-dark: #8c6400;
+            --p-peach: #ffe3d4;
+            --p-peach-dark: #a64b21;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .topbar {
+            background: linear-gradient(135deg, #fff5fa 0%, #f4faff 50%, #f6f2ff 100%);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 10px 30px rgba(130, 100, 190, 0.08);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--p-rose), var(--p-lavender));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.5px; color: var(--text); }
+        .brand p { margin: 2px 0 0 0; font-size: 0.82rem; color: var(--muted); }
+
+        .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .pill-btn {
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pill-btn:hover {
+            background: var(--p-lavender);
+            border-color: #d3c2f8;
+            transform: translateY(-1px);
+        }
+
+        #message-board {
+            background: var(--p-lemon);
+            color: var(--p-lemon-dark);
+            border: 1px solid #fae89a;
+            border-radius: 14px;
+            padding: 11px 18px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 44px;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 330px 1fr 310px;
+            grid-template-areas:
+                "scanner wallet analytics"
+                "scanner stalls leaderboard"
+                "history history history";
+            gap: 18px;
+        }
+
+        .area-scanner { grid-area: scanner; }
+        .area-wallet { grid-area: wallet; }
+        .area-stalls { grid-area: stalls; }
+        .area-analytics { grid-area: analytics; }
+        .area-leaderboard { grid-area: leaderboard; }
+        .area-history { grid-area: history; }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(100, 80, 150, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--p-lavender);
+            color: var(--p-lavender-dark);
+        }
+
+        .card-scanner { background: linear-gradient(180deg, #f4fbff 0%, #ffffff 60%); border-color: #d6ecfc; }
+        .card-wallet { background: linear-gradient(135deg, #f2fcf6 0%, #fff7fb 100%); border-color: #d8f0e0; }
+
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid #dfd7f2;
+            background: #faf9fd;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus { border-color: #a98ee8; background: #ffffff; }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn-rose { background: var(--p-rose); color: #6e1c3f; }
+        .btn-rose:hover { background: #ffc0da; }
+        .btn-sky { background: var(--p-sky); color: var(--p-sky-dark); }
+        .btn-sky:hover { background: #bce6ff; }
+        .btn-mint { background: var(--p-mint); color: var(--p-mint-dark); }
+        .btn-mint:hover { background: #bdeed0; }
+        .btn-lavender { background: var(--p-lavender); color: var(--p-lavender-dark); }
+        .btn-lavender:hover { background: #ded0ff; }
+        .btn-peach { background: var(--p-peach); color: var(--p-peach-dark); }
+        .btn-peach:hover { background: #ffd3bc; }
+
+        .row { display: flex; gap: 8px; align-items: center; }
+        .row > * { flex: 1; }
+
+        .scanner-box {
+            position: relative;
+            height: 110px;
+            border: 2px dashed #8ccbf2;
+            border-radius: 16px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 12px;
+            color: var(--p-sky-dark);
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #5ab4eb, transparent);
+            animation: scanMove 1.8s linear infinite;
+            display: none;
+        }
+
+        .scanner-box.scanning .scan-line { display: block; }
+
+        @keyframes scanMove {
+            0% { top: 0; }
+            50% { top: 96%; }
+            100% { top: 0; }
+        }
+
+        .quick-users { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+        .user-chip {
+            border: 1px solid #e4dcf5;
+            background: #faf7ff;
+            color: var(--p-lavender-dark);
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-chip:hover { background: var(--p-rose); color: #6e1c3f; border-color: transparent; }
+
+        .wallet-hero {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .wallet-user h3 { margin: 0; font-size: 1.25rem; }
+        .wallet-user span { font-size: 0.82rem; color: var(--muted); }
+
+        .balance-pill {
+            background: #ffffff;
+            border: 1px solid #c9ebd5;
+            padding: 8px 18px;
+            border-radius: 16px;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--p-mint-dark);
+            box-shadow: 0 4px 12px rgba(31, 122, 68, 0.08);
+        }
+
+        .topup-bar {
+            display: grid;
+            grid-template-columns: auto auto 1fr auto;
+            gap: 8px;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 14px;
+            border: 1px solid #e8e2f5;
+        }
+
+        .stalls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+
+        .stall-tile {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stall-tile:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(100, 80, 150, 0.12); }
+        .stall-tile:nth-child(5n+1) { background: #f2f8ff; border-color: #d6eaff; }
+        .stall-tile:nth-child(5n+2) { background: #fff4f9; border-color: #ffd6e8; }
+        .stall-tile:nth-child(5n+3) { background: #fff7ed; border-color: #ffe2c6; }
+        .stall-tile:nth-child(5n+4) { background: #f5f0ff; border-color: #e4d6ff; }
+        .stall-tile:nth-child(5n+5) { background: #f0fbf4; border-color: #ccefd9; }
+
+        .stall-top { display: flex; justify-content: space-between; align-items: center; font-size: 1.4rem; }
+
+        .stall-price {
+            font-size: 0.85rem;
+            font-weight: 800;
+            background: #ffffff;
+            padding: 3px 9px;
+            border-radius: 999px;
+            color: var(--text);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .stall-name { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+        .stall-meta { font-size: 0.78rem; color: var(--muted); }
+
+        .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .kpi-box { background: #faf9fd; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+        .kpi-label { font-size: 0.75rem; color: var(--muted); }
+        .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+        .stat-item { margin-bottom: 10px; }
+        .stat-label { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+        .stat-bar-container { background: #f2eef9; border-radius: 999px; height: 12px; overflow: hidden; }
+        .stat-bar { height: 100%; background: linear-gradient(90deg, #9ed8ff, #f5a9cb); border-radius: 999px; width: 0%; transition: width 0.5s ease; }
+
+        .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+        .lb-row { display: flex; justify-content: space-between; align-items: center; background: #faf8ff; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.88rem; }
+        .lb-rank { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--p-lemon); color: var(--p-lemon-dark); font-weight: 800; font-size: 0.78rem; align-items: center; justify-content: center; margin-right: 8px; }
+
+        .panel-card { background: #fcfbff; border: 1px dashed #cfc0f0; }
+        .hidden { display: none !important; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .admin-box { background: #ffffff; padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
+        .price-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+        .price-row label { font-size: 0.85rem; flex: 1; }
+        .price-row input { width: 84px; padding: 6px 10px; }
+
+        .table-wrap { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #f2eef9; }
+        th { background: #f6f2ff; position: sticky; top: 0; color: var(--p-lavender-dark); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.4px; }
+
+        .tag-debit { color: #b8324b; font-weight: 700; }
+        .tag-credit { color: #1f7a44; font-weight: 700; }
+        .tag-win { color: #9c6a00; font-weight: 700; }
+        .locked { opacity: 0.55; pointer-events: none; }
+
+        @media (max-width: 1024px) {
+            .bento-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas:
+                    "scanner wallet"
+                    "stalls stalls"
+                    "analytics leaderboard"
+                    "history history";
+            }
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 12px; }
+            .bento-grid {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "scanner"
+                    "wallet"
+                    "stalls"
+                    "analytics"
+                    "leaderboard"
+                    "history";
+            }
+            .topup-bar { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media print {
+            body { padding: 0; }
+            .top-actions, .area-scanner, .area-stalls, #register-panel, #admin-panel, button { display: none !important; }
+            .bento-grid { display: block; }
+            .card { box-shadow: none; margin-bottom: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo">🎡</div>
+            <div>
+                <h1>IOI-Flow Carnival</h1>
+                <p id="backend-status">Connecting to FastAPI + SQLite backend...</p>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button class="pill-btn" id="sound-toggle" onclick="toggleSound()">🔊 Sound: ON</button>
+            <button class="pill-btn" onclick="toggleSection('register-panel')">➕ New User</button>
+            <button class="pill-btn" onclick="openAdminWithPin()">🔒 Admin Panel</button>
+            <button class="pill-btn" onclick="window.print()">🖨️ Print Log</button>
+        </div>
+    </header>
+
+    <p id="message-board">✨ Tap a card or scan a QR code to unlock your carnival wallet.</p>
+
+    <section class="card panel-card hidden" id="register-panel">
+        <div class="card-header">
+            <h2>➕ Register New Carnival Card</h2>
+            <button class="pill-btn" onclick="toggleSection('register-panel')">Close</button>
+        </div>
+        <div class="row" style="flex-wrap: wrap;">
+            <input type="text" id="new-uid" placeholder="UID (e.g., IOI-103)">
+            <input type="text" id="new-name" placeholder="User Name">
+            <input type="number" id="new-balance" placeholder="Starting Coins" value="100" min="0">
+            <button class="btn btn-mint" onclick="registerUser()">Register Card</button>
+        </div>
+    </section>
+
+    <section class="card panel-card hidden" id="admin-panel">
+        <div class="card-header">
+            <h2>⚙️ Admin Panel (Unlocked)</h2>
+            <button class="pill-btn" onclick="toggleSection('admin-panel')">Lock & Close</button>
+        </div>
+        <div class="admin-grid">
+            <div class="admin-box">
+                <h4 style="margin: 0 0 8px 0;">Update Stall Prices</h4>
+                <div id="admin-prices"></div>
+                <button class="btn btn-lavender" style="margin-top:8px;" onclick="saveAdminPrices()">Save Prices</button>
+            </div>
+            <div class="admin-box" style="display:flex; flex-direction:column; gap:8px;">
+                <h4 style="margin: 0 0 4px 0;">Reports & Controls</h4>
+                <button class="btn btn-mint" onclick="exportCSV()">📥 Download CSV Report</button>
+                <button class="btn btn-sky" onclick="resetAnalytics()">Reset Analytics Only</button>
+                <button class="btn btn-lavender" onclick="clearHistory()">Clear Transaction History</button>
+                <button class="btn btn-peach" onclick="factoryReset()">Factory Reset All Data</button>
+            </div>
+        </div>
+    </section>
+
+    <main class="bento-grid">
+        <section class="card card-scanner area-scanner">
+            <div class="card-header">
+                <h2>🪪 Scan ID / QR</h2>
+                <span class="badge" style="background:var(--p-sky); color:var(--p-sky-dark);">Step 1</span>
+            </div>
+
+            <div class="scanner-box" id="scanner-box">
+                <div class="scan-line"></div>
+                <span id="scanner-text">Ready for NFC Tap or QR Scan</span>
+            </div>
+
+            <input type="text" id="uid-input" placeholder="e.g., IOI-101" value="IOI-101">
+            <div class="row" style="margin-top: 10px;">
+                <button class="btn btn-rose" onclick="scanCard()">Simulate NFC</button>
+                <button class="btn btn-sky" onclick="simulateQRScan()">📷 QR Scan</button>
+            </div>
+
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:14px;">Quick-select registered cards:</div>
+            <div class="quick-users" id="quick-users"></div>
+        </section>
+
+        <section class="card card-wallet area-wallet locked" id="wallet-section">
+            <div class="card-header">
+                <h2>👛 Active Wallet</h2>
+                <span class="badge" id="logout-timer" style="background:var(--p-lemon); color:var(--p-lemon-dark);">Locked</span>
+            </div>
+
+            <div class="wallet-hero">
+                <div class="wallet-user">
+                    <h3 id="user-name">No User Scanned</h3>
+                    <span id="active-uid-badge">Tap a card to begin</span>
+                </div>
+                <div class="balance-pill">🪙 <span id="user-balance">0</span></div>
+            </div>
+
+            <div class="topup-bar">
+                <button class="btn btn-mint" onclick="topUpWallet(50)">+50</button>
+                <button class="btn btn-mint" onclick="topUpWallet(100)">+100</button>
+                <input type="number" id="custom-topup" placeholder="Custom amount" min="1">
+                <button class="btn btn-lavender" onclick="topUpCustom()">Add</button>
+            </div>
+        </section>
+
+        <section class="card area-stalls locked" id="stalls-section">
+            <div class="card-header">
+                <h2>🎪 Carnival Stalls</h2>
+                <span class="badge" style="background:var(--p-rose); color:var(--p-rose-dark);">Tap to Pay</span>
+            </div>
+            <div class="stalls-grid" id="stalls-container"></div>
+        </section>
+
+        <section class="card area-analytics">
+            <div class="card-header"><h2>📊 Live Analytics</h2></div>
+            <div class="kpi-row">
+                <div class="kpi-box">
+                    <div class="kpi-label">Revenue</div>
+                    <div class="kpi-val" style="color:var(--p-mint-dark);">🪙 <span id="total-revenue">0</span></div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-label">Total Visits</div>
+                    <div class="kpi-val" style="color:var(--p-sky-dark);"><span id="total-visits">0</span></div>
+                </div>
+            </div>
+            <div id="analytics-container"></div>
+        </section>
+
+        <section class="card area-leaderboard">
+            <div class="card-header">
+                <h2>🏆 Leaderboard</h2>
+                <span class="badge">Top 5</span>
+            </div>
+            <div class="leaderboard-list" id="leaderboard-list"></div>
+        </section>
+
+        <section class="card area-history">
+            <div class="card-header">
+                <h2>🧾 Transaction History & Receipt Log</h2>
+                <span class="badge" id="history-count">0 entries</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>UID</th>
+                            <th>User</th>
+                            <th>Type / Stall</th>
+                            <th>Amount</th>
+                            <th>Balance After</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <tr><td colspan="6" style="text-align: center; color: var(--muted);">No transactions yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = 'http://127.0.0.1:8000/api';
+    const AUTO_LOGOUT_SECONDS = 60;
+
+    let state = { usersDB: {}, stalls: [], history: [], totalRevenue: 0, totalVisits: 0 };
+    let currentUserUID = null;
+    let adminPin = '';
+    let soundEnabled = true;
+    let logoutSecondsLeft = 0;
+    let logoutInterval = null;
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+    function playTone(freq, duration = 0.12, type = 'sine') {
+        if (!soundEnabled || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function sfxSuccess() { playTone(523.25, 0.08); setTimeout(() => playTone(659.25, 0.12), 80); }
+    function sfxWin() { playTone(523.25, 0.09); setTimeout(() => playTone(659.25, 0.09), 90); setTimeout(() => playTone(783.99, 0.18), 180); }
+    function sfxError() { playTone(200, 0.18, 'sawtooth'); }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    }
+
+    function toggleSection(id) {
+        document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function showMessage(text, color = '#8c6400', bg = '#fff6c9') {
+        const msg = document.getElementById('message-board');
+        msg.innerText = text;
+        msg.style.color = color;
+        msg.style.background = bg;
+        msg.style.borderColor = color + '33';
+    }
+
+    function resetAutoLogout() {
+        if (!currentUserUID) return;
+        logoutSecondsLeft = AUTO_LOGOUT_SECONDS;
+        document.getElementById('logout-timer').innerText = `Auto-lock: ${logoutSecondsLeft}s`;
+        if (logoutInterval) clearInterval(logoutInterval);
+        logoutInterval = setInterval(() => {
+            logoutSecondsLeft--;
+            if (logoutSecondsLeft <= 0) {
+                clearInterval(logoutInterval);
+                lockWallet();
+                showMessage('⏱️ Session timed out. Please tap your card again.', '#8c6400', '#fff6c9');
+            } else {
+                document.getElementById('logout-timer').innerText = `Auto-lock: ${logoutSecondsLeft}s`;
+            }
+        }, 1000);
+    }
+
+    function lockWallet() {
+        currentUserUID = null;
+        document.getElementById('wallet-section').classList.add('locked');
+        document.getElementById('stalls-section').classList.add('locked');
+        document.getElementById('active-uid-badge').innerText = 'Tap a card to begin';
+        document.getElementById('user-name').innerText = 'No User Scanned';
+        document.getElementById('user-balance').innerText = '0';
+        document.getElementById('logout-timer').innerText = 'Locked';
+    }
+
+    function updateWalletDisplay() {
+        if (!currentUserUID || !state.usersDB[currentUserUID]) return;
+        const user = state.usersDB[currentUserUID];
+        document.getElementById('active-uid-badge').innerText = `Card UID: ${currentUserUID}`;
+        document.getElementById('user-name').innerText = `Welcome, ${user.name}`;
+        document.getElementById('user-balance').innerText = user.balance;
+        document.getElementById('wallet-section').classList.remove('locked');
+        document.getElementById('stalls-section').classList.remove('locked');
+        resetAutoLogout();
+    }
+
+    function renderQuickUsers() {
+        const container = document.getElementById('quick-users');
+        container.innerHTML = '';
+        Object.keys(state.usersDB).forEach(uid => {
+            const btn = document.createElement('button');
+            btn.className = 'user-chip';
+            btn.innerText = `${uid} · ${state.usersDB[uid].name}`;
+            btn.onclick = () => {
+                document.getElementById('uid-input').value = uid;
+                scanCard();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function renderStalls() {
+        const container = document.getElementById('stalls-container');
+        container.innerHTML = '';
+        state.stalls.forEach(stall => {
+            const tile = document.createElement('button');
+            tile.className = 'stall-tile';
+            const chanceText = stall.winChance > 0
+                ? `${Math.round(stall.winChance * 100)}% win chance → +${stall.prize}`
+                : 'Food & Refreshments';
+            tile.innerHTML = `
+                <div class="stall-top">
+                    <span>${stall.icon}</span>
+                    <span class="stall-price">-${stall.cost}</span>
+                </div>
+                <div class="stall-name">${stall.name}</div>
+                <div class="stall-meta">${chanceText}</div>
+            `;
+            tile.onclick = () => makePurchase(stall.id);
+            container.appendChild(tile);
+        });
+    }
+
+    function renderAnalytics() {
+        const container = document.getElementById('analytics-container');
+        container.innerHTML = '';
+        const maxTraffic = Math.max(50, ...state.stalls.map(s => s.traffic));
+
+        state.stalls.forEach(stall => {
+            const pct = Math.min(100, (stall.traffic / maxTraffic) * 100);
+            const item = document.createElement('div');
+            item.className = 'stat-item';
+            item.innerHTML = `
+                <div class="stat-label">
+                    <span>${stall.icon} ${stall.name}</span>
+                    <strong>${stall.traffic} pts</strong>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar" style="width: ${pct}%;"></div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+
+        document.getElementById('total-revenue').innerText = state.totalRevenue;
+        document.getElementById('total-visits').innerText = state.totalVisits;
+    }
+
+    function renderLeaderboard() {
+        const list = document.getElementById('leaderboard-list');
+        const sorted = Object.entries(state.usersDB)
+            .map(([uid, data]) => ({ uid, name: data.name, balance: data.balance }))
+            .sort((a, b) => b.balance - a.balance)
+            .slice(0, 5);
+
+        list.innerHTML = sorted.map((p, idx) => `
+            <div class="lb-row">
+                <span><span class="lb-rank">${idx + 1}</span> <strong>${p.name}</strong> <span style="color:var(--muted); font-size:0.78rem;">${p.uid}</span></span>
+                <strong style="color: var(--p-mint-dark);">🪙 ${p.balance}</strong>
+            </div>
+        `).join('');
+    }
+
+    function renderHistory() {
+        const tbody = document.getElementById('history-body');
+        document.getElementById('history-count').innerText = `${state.history.length} entries`;
+
+        if (!state.history.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--muted);">No transactions yet.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = state.history.map(entry => `
+            <tr>
+                <td>${entry.time}</td>
+                <td>${entry.uid}</td>
+                <td>${entry.user}</td>
+                <td>${entry.label}</td>
+                <td class="${entry.cssClass}">${entry.amountText}</td>
+                <td>🪙 ${entry.balanceAfter}</td>
+            </tr>
+        `).join('');
+    }
+
+    function renderAdminPrices() {
+        const container = document.getElementById('admin-prices');
+        container.innerHTML = state.stalls.map(stall => `
+            <div class="price-row">
+                <label>${stall.icon} ${stall.name}</label>
+                <input type="number" id="price-${stall.id}" value="${stall.cost}" min="1">
+            </div>
+        `).join('');
+    }
+
+    function initUI() {
+        renderQuickUsers();
+        renderStalls();
+        renderAnalytics();
+        renderLeaderboard();
+        renderHistory();
+        renderAdminPrices();
+        if (currentUserUID && state.usersDB[currentUserUID]) updateWalletDisplay();
+    }
+
+    async function syncStateFromServer() {
+    try {
+        const res = await fetch(`${API}/state`);
+        if (!res.ok) throw new Error('API error');
+        state = await res.json();
+        document.getElementById('backend-status').innerText = 'Connected: FastAPI + SQLite live sync';
+        initUI();
+    } catch (err) {
+        document.getElementById('backend-status').innerText = 'Offline: Start uvicorn on port 8000';
+        showMessage('⚠️ Backend reachable nahi hai. Pehle FastAPI server start karein.', '#b8324b', '#ffd6e7');
+    }
+}
+
+    function scanCard() {
+        const uid = document.getElementById('uid-input').value.trim().toUpperCase();
+        if (state.usersDB[uid]) {
+            currentUserUID = uid;
+            updateWalletDisplay();
+            showMessage(`✅ Card Authorized: ${state.usersDB[uid].name}`, '#1f7a44', '#d8f5e3');
+            sfxSuccess();
+        } else {
+            sfxError();
+            showMessage('❌ Invalid Card UID. Register it from "New User".', '#b8324b', '#ffd6e7');
+        }
+    }
+
+    function simulateQRScan() {
+        const box = document.getElementById('scanner-box');
+        const text = document.getElementById('scanner-text');
+        box.classList.add('scanning');
+        text.innerText = 'Scanning QR Code...';
+
+        setTimeout(() => {
+            box.classList.remove('scanning');
+            const uids = Object.keys(state.usersDB);
+            if (!uids.length) return;
+            const randomUID = uids[Math.floor(Math.random() * uids.length)];
+            document.getElementById('uid-input').value = randomUID;
+            text.innerText = `QR Detected: ${randomUID}`;
+            scanCard();
+        }, 1000);
+    }
+
+    async function topUpWallet(amount) {
+        if (!currentUserUID) return;
+        const res = await fetch(`${API}/wallet/topup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid: currentUserUID, amount })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(`❌ ${data.detail}`, '#b8324b', '#ffd6e7');
+        state = data.state;
+        initUI();
+        showMessage(`💰 ${data.message}`, '#1f7a44', '#d8f5e3');
+        sfxSuccess();
+    }
+
+    function topUpCustom() {
+        const val = parseInt(document.getElementById('custom-topup').value, 10);
+        if (!val || val <= 0) {
+            sfxError();
+            showMessage('❌ Enter a valid top-up amount.', '#b8324b', '#ffd6e7');
+            return;
+        }
+        topUpWallet(val);
+        document.getElementById('custom-topup').value = '';
+    }
+
+    async function makePurchase(stallId) {
+        if (!currentUserUID) return;
+        const res = await fetch(`${API}/purchase`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid: currentUserUID, stall_id: stallId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            sfxError();
+            return showMessage(`❌ ${data.detail}`, '#b8324b', '#ffd6e7');
+        }
+        state = data.state;
+        initUI();
+        if (data.won) {
+            showMessage(`🎉 YOU WON ${data.prize} BONUS COINS at ${data.stallName}!`, '#8c6400', '#fff6c9');
+            sfxWin();
+        } else {
+            showMessage(`✅ Payment successful at ${data.stallName}`, '#1f7a44', '#d8f5e3');
+            sfxSuccess();
+        }
+    }
+
+    async function registerUser() {
+        const uid = document.getElementById('new-uid').value.trim().toUpperCase();
+        const name = document.getElementById('new-name').value.trim();
+        const balance = parseInt(document.getElementById('new-balance').value, 10) || 0;
+        const res = await fetch(`${API}/users/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid, name, balance })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            sfxError();
+            return showMessage(`❌ ${data.detail}`, '#b8324b', '#ffd6e7');
+        }
+        state = data.state;
+        initUI();
+        document.getElementById('uid-input').value = uid;
+        document.getElementById('new-uid').value = '';
+        document.getElementById('new-name').value = '';
+        scanCard();
+        toggleSection('register-panel');
+    }
+
+    async function openAdminWithPin() {
+        const panel = document.getElementById('admin-panel');
+        if (!panel.classList.contains('hidden')) {
+            panel.classList.add('hidden');
+            return;
+        }
+        const entered = prompt('Enter 4-digit Admin PIN (default: 1234):');
+        if (!entered) return;
+        const res = await fetch(`${API}/admin/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: entered })
+        });
+        if (res.ok) {
+            adminPin = entered;
+            panel.classList.remove('hidden');
+            showMessage('🔓 Admin Panel unlocked.', '#5b3ca3', '#ebe0ff');
+            sfxSuccess();
+        } else {
+            sfxError();
+            showMessage('❌ Incorrect Admin PIN.', '#b8324b', '#ffd6e7');
+        }
+    }
+
+    async function saveAdminPrices() {
+        const prices = {};
+        state.stalls.forEach(stall => {
+            const val = parseInt(document.getElementById(`price-${stall.id}`).value, 10);
+            if (val > 0) prices[stall.id] = val;
+        });
+        const res = await fetch(`${API}/admin/prices`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: adminPin, prices })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(`❌ ${data.detail}`, '#b8324b', '#ffd6e7');
+        state = data.state;
+        initUI();
+        showMessage(`⚙️ ${data.message}`, '#5b3ca3', '#ebe0ff');
+        sfxSuccess();
+    }
+
+    async function adminReset(endpoint, okMsg) {
+        const res = await fetch(`${API}/admin/${endpoint}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: adminPin })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(`❌ ${data.detail}`, '#b8324b', '#ffd6e7');
+        state = data.state;
+        if (endpoint === 'factory-reset') lockWallet();
+        initUI();
+        showMessage(okMsg, '#216e9c', '#d6f0ff');
+    }
+
+    function resetAnalytics() { adminReset('reset-analytics', '📊 Analytics reset to zero.'); }
+    function clearHistory() { adminReset('clear-history', '🧹 Transaction history cleared.'); }
+    function factoryReset() {
+        if (!confirm('Reset ALL users, balances, prices, analytics, and history?')) return;
+        adminReset('factory-reset', '🔄 All data reset to factory defaults.');
+    }
+
+    function exportCSV() {
+        if (!state.history.length) {
+            sfxError();
+            showMessage('❌ No transactions to export.', '#b8324b', '#ffd6e7');
+            return;
+        }
+        const headers = ['Time', 'UID', 'User', 'Type/Stall', 'Amount', 'Balance After'];
+        const rows = state.history.map(h =>
+            [h.time, h.uid, h.user, h.label.replace(/,/g, ' '), h.amountText, h.balanceAfter].join(',')
+        );
+        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+        const link = document.createElement('a');
+        link.setAttribute('href', encodeURI(csvContent));
+        link.setAttribute('download', 'ioi_flow_carnival_report.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showMessage('📥 CSV report downloaded!', '#1f7a44', '#d8f5e3');
+        sfxSuccess();
+    }
+
+    syncStateFromServer();
+</script>
+</body>
+</html>
